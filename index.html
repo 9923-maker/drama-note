@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f7">
+<title>ドラマの好き、記録帳</title>
+<style>
+:root{
+  --bg:#fff8fa;--paper:#ffffff;--pink:#f7dfe8;--pink2:#fcecf1;--lav:#ece8fb;
+  --lav2:#f5f2ff;--peach:#ffeadf;--accent:#bd829b;--accent-dark:#98627b;
+  --ink:#51434c;--muted:#988995;--line:#f0e5eb;--shadow:0 8px 24px rgba(139,96,119,.08);
+  --green:#dceee6;--bar:#c99ab0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:25px 20px 17px;max-width:1050px;margin:auto}
+.brand{font-size:23px;font-weight:700;letter-spacing:.04em;color:var(--accent-dark)}
+.subtitle{color:var(--muted);font-size:11px;margin-top:5px}
+nav{display:flex;gap:7px;padding:0 20px 14px;max-width:1050px;margin:auto;overflow:auto}
+nav button{border:0;background:transparent;color:var(--muted);padding:10px 15px;border-radius:20px;white-space:nowrap}
+nav button.active{background:var(--accent-dark);color:white}
+main{max-width:1050px;margin:auto;padding:4px 16px 100px}
+.panel{display:none}.panel.active{display:block}
+.hero{background:linear-gradient(125deg,#fbe5ed,#f1edff 65%,#fff0e6);border:1px solid #f3e4ed;border-radius:23px;padding:23px;margin:8px 0 18px}
+.eyebrow{font-size:11px;color:var(--accent-dark);letter-spacing:.06em}
+h1{font-size:23px;font-weight:650;margin:8px 0}
+.hero p{color:#806f7b;line-height:1.8;margin:8px 0 0;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 22px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:14px 10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{font-size:22px;font-weight:650;color:var(--accent-dark);display:block}
+.stat span{font-size:10px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 12px}
+.section-head h2{font-size:15px;font-weight:650;margin:0}
+.small{font-size:11px;color:var(--muted)}
+.btn{border:0;border-radius:22px;padding:10px 15px;background:var(--accent-dark);color:white}
+.btn.light{background:var(--pink2);color:var(--accent-dark)}
+.btn.outline{background:transparent;color:var(--accent-dark);border:1px solid #e7cbd8}
+.btn.soft{background:var(--lav2);color:#746b9b}
+.btn.danger{background:#fff0f1;color:#a65d68}
+.btn.full{width:100%}
+.toolbar{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.field{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 12px;color:var(--ink);outline:none}
+.field:focus{border-color:#d5a6ba;box-shadow:0 0 0 3px #fbeaf1}
+.search{flex:1;min-width:170px}
+.filters,.box{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.filter-label{font-size:11px;color:var(--muted);margin:12px 0 7px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fffafd;color:#8b6b7c;border-radius:20px;padding:7px 10px;font-size:11px}
+.chip.selected{background:var(--accent-dark);border-color:var(--accent-dark);color:white}
+.mode-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:9px 0}
+.mode-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+.poster{height:178px;background:linear-gradient(140deg,#f8e4ec,#efebfb);display:flex;align-items:center;justify-content:center;color:#b28da0;font-size:14px;text-align:center;padding:12px;background-size:cover;background-position:center}
+.poster img{width:100%;height:100%;object-fit:cover}
+.cardbody{padding:11px}
+.title{font-weight:650;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.meta{font-size:10px;color:var(--muted);margin-top:4px}
+.stars{color:#c29454;letter-spacing:1px;margin-top:6px}
+.tagline{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.tag{background:#f8edf3;color:#946e83;border-radius:8px;padding:4px 6px;font-size:9px}
+.empty{padding:32px 16px;text-align:center;background:var(--paper);border:1px dashed #e7cbd8;border-radius:16px;color:var(--muted);line-height:1.8;grid-column:1/-1}
+.notice{font-size:11px;color:var(--muted);line-height:1.7;margin:9px 0}
+.modal{display:none;position:fixed;inset:0;background:#35263188;z-index:10;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:93vh;overflow:auto;border-radius:23px 23px 0 0;padding:20px 18px 35px}
+.sheet h2{margin:2px 0 16px;font-size:18px}
+.close{float:right;border:0;background:var(--pink);color:var(--accent-dark);border-radius:50%;width:32px;height:32px;font-size:18px}
+.formrow{margin:13px 0}
+.formrow label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px}
+.formrow textarea{min-height:75px;resize:vertical}
+.taggroup{margin:14px 0}
+.taggroup strong{font-size:12px;display:block;margin-bottom:8px}
+.rating{display:flex;gap:6px}
+.rating button{border:0;background:var(--pink2);border-radius:9px;padding:9px 12px;color:var(--accent-dark)}
+.rating button.on{background:var(--accent-dark);color:white}
+.barrow{margin:13px 0}
+.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:5px}
+.bar{height:9px;background:#f2eaf0;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#d7a5bc,#b8addf);border-radius:8px}
+.analysis-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.analysis-card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow)}
+.analysis-card h3{font-size:13px;margin:0 0 5px}
+.analysis-card p{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+.metric-list{display:grid;gap:8px}
+.metric{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;background:#fff8fb;font-size:11px}
+.metric b{color:var(--accent-dark);white-space:nowrap}
+.tag-admin-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.tag-admin-row:last-child{border-bottom:0}
+.tag-admin-actions{display:flex;gap:5px}
+.tag-admin-actions button{padding:6px 9px;font-size:10px}
+.footer{text-align:center;color:var(--muted);font-size:10px;margin:30px 0;line-height:1.7}
+.hidden{display:none!important}
+@media(min-width:650px){
+ header{padding-top:34px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .poster{height:220px}.modal{align-items:center}.sheet{border-radius:23px}
+ .hero{padding:30px}.hero h1{font-size:27px}.analysis-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ドラマの好き、記録帳</div>
+  <div class="subtitle">見た作品を残して、自分の「好き」を見つける場所</div>
+</header>
+<nav>
+  <button class="active" data-tab="home">ホーム</button>
+  <button data-tab="library">作品一覧</button>
+  <button data-tab="analysis">好みの分析</button>
+</nav>
+<main>
+<section class="panel active" id="home">
+  <div class="hero">
+    <div class="eyebrow">MY DRAMA JOURNAL</div>
+    <h1>恋愛ドラマの「好き」を集めよう。</h1>
+    <p>見た作品を記録して、好きな設定や雰囲気を少しずつ見つけていく場所。</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="countHome">0</b><span>登録作品</span></div>
+    <div class="stat"><b id="avgHome">—</b><span>平均評価</span></div>
+    <div class="stat"><b id="fiveHome">0</b><span>★5の作品</span></div>
+  </div>
+  <div class="section-head"><h2>最近追加した作品</h2><button class="btn light" onclick="openDramaModal()">＋ 作品を追加</button></div>
+  <div id="recentGrid" class="grid"></div>
+  <div class="footer">自分だけのドラマ記録</div>
+</section>
+
+<section class="panel" id="library">
+  <div class="section-head"><h2>作品一覧</h2><span class="small" id="libraryCount">0作品</span></div>
+  <div class="toolbar">
+    <input id="keyword" class="field search" placeholder="作品名で検索">
+    <select id="sort" class="field" style="width:auto">
+      <option value="new">追加した順</option><option value="rating">評価が高い順</option><option value="title">タイトル順</option>
+    </select>
+  </div>
+  <div class="filters">
+    <div class="section-head"><strong style="font-size:12px">タグで絞り込む</strong><button class="btn outline" onclick="clearFilters()">条件をリセット</button></div>
+    <div class="mode-row">
+      <span class="small">複数選択時：</span>
+      <label><input type="radio" name="filterMode" value="or" checked onchange="filterMode=this.value;render()"> いずれか一致</label>
+      <label><input type="radio" name="filterMode" value="and" onchange="filterMode=this.value;render()"> すべて一致</label>
+    </div>
+    <div id="filterGroups"></div>
+    <p class="notice">「いずれか一致」は選んだタグを1つ以上含む作品、「すべて一致」は選んだタグを全部含む作品を表示します。</p>
+    <button class="btn soft" onclick="openTagManager()">タグを管理・追加する</button>
+  </div>
+  <div id="libraryGrid" class="grid"></div>
+</section>
+
+<section class="panel" id="analysis">
+  <div class="hero">
+    <div class="eyebrow">MY ROMANCE PROFILE</div>
+    <h1>あなたの「好き」を分析。</h1>
+    <p>登録した作品の数や評価から、よく見る設定と高く評価する作品の特徴を見つけます。</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="anCount">0</b><span>視聴作品</span></div>
+    <div class="stat"><b id="anAvg">—</b><span>平均評価</span></div>
+    <div class="stat"><b id="anHigh">0</b><span>★4以上</span></div>
+  </div>
+  <div class="analysis-grid">
+    <div class="analysis-card">
+      <h3>① よく見る設定・属性</h3>
+      <p>視聴中・完走・途中離脱の作品に付けたタグを集計します。視聴予定は含みません。</p>
+      <div id="frequentTags"></div>
+    </div>
+    <div class="analysis-card">
+      <h3>② 高評価作品に多いタグ</h3>
+      <p>★4以上の作品に付いているタグを、作品数と平均評価と一緒に表示します。</p>
+      <div id="highTags"></div>
+    </div>
+    <div class="analysis-card" style="grid-column:1/-1">
+      <h3>③ よく見る傾向と高評価の傾向</h3>
+      <p>よく登録しているタグと、平均評価が高いタグを比べます。評価対象が2作品以上あるタグを表示します。</p>
+      <div id="preferenceCompare"></div>
+    </div>
+  </div>
+  <div class="notice">※評価が未入力の作品は平均評価の計算に含めません。作品数が少ないタグの結果は、参考として見てください。</div>
+</section>
+</main>
+
+<!-- 作品登録・編集 -->
+<div class="modal" id="dramaModal"><div class="sheet">
+  <button class="close" onclick="closeModal('dramaModal')">×</button>
+  <h2 id="modalTitle">作品を追加</h2>
+  <div class="formrow"><label>作品タイトル *</label><input id="titleInput" class="field" placeholder="例：silent"></div>
+  <div class="formrow"><label>放送年</label><input id="yearInput" class="field" type="number" min="1900" max="2100" placeholder="例：2022"></div>
+  <div class="formrow"><label>国・地域</label><select id="countryInput" class="field"><option>日本</option><option>韓国</option><option>その他</option></select></div>
+  <div class="formrow"><label>ポスター画像URL（任意）</label><input id="posterInput" class="field" placeholder="画像のURLを入力"></div>
+  <div class="formrow"><label>視聴状況</label><select id="statusInput" class="field"><option>完走</option><option>視聴中</option><option>途中離脱</option><option>視聴予定</option></select></div>
+  <div class="formrow"><label>評価</label><div class="rating" id="ratingButtons"><button type="button" data-rate="1">★1</button><button type="button" data-rate="2">★2</button><button type="button" data-rate="3">★3</button><button type="button" data-rate="4">★4</button><button type="button" data-rate="5">★5</button></div><div class="notice">視聴予定の作品は、評価を付けなくても登録できます。</div></div>
+  <div id="tagInputs"></div>
+  <div class="formrow"><button class="btn soft" onclick="openTagManager(true)">＋ タグを追加・編集する</button></div>
+  <div class="formrow"><label>感想・メモ（任意）</label><textarea id="memoInput" class="field" placeholder="好きだったところ、印象に残ったシーンなど"></textarea></div>
+  <button class="btn full" onclick="saveDrama()">この作品を登録する</button>
+</div></div>
+
+<!-- タグ管理 -->
+<div class="modal" id="tagModal"><div class="sheet">
+  <button class="close" onclick="closeTagManager()">×</button>
+  <h2>タグの管理</h2>
+  <p class="notice">タグは作品登録のときに自由に追加できます。名前やカテゴリーを変更すると、登録済み作品にも反映されます。</p>
+  <div class="box">
+    <h3 style="font-size:13px;margin:0 0 10px">新しいタグを追加</h3>
+    <div class="formrow"><label>タグ名</label><input id="newTagName" class="field" placeholder="例：再会から始まる恋"></div>
+    <div class="formrow"><label>カテゴリー</label><select id="newTagGroup" class="field"></select></div>
+    <button class="btn full" onclick="addTag()">このタグを追加</button>
+  </div>
+  <div class="formrow"><label>登録済みのタグを検索</label><input id="tagAdminSearch" class="field" placeholder="タグ名で検索" oninput="renderTagManager()"></div>
+  <div id="tagAdminList"></div>
+</div></div>
+
+<!-- タグ編集 -->
+<div class="modal" id="editTagModal"><div class="sheet">
+  <button class="close" onclick="closeModal('editTagModal')">×</button>
+  <h2>タグを編集</h2>
+  <input type="hidden" id="editTagOld">
+  <div class="formrow"><label>タグ名</label><input id="editTagName" class="field"></div>
+  <div class="formrow"><label>カテゴリー</label><select id="editTagGroup" class="field"></select></div>
+  <button class="btn full" onclick="saveTagEdit()">変更を保存</button>
+</div></div>
+
+<!-- バックアップ・復元 -->
+<div class="modal" id="backupModal"><div class="sheet">
+  <button class="close" onclick="closeModal('backupModal')">×</button>
+  <h2>バックアップ・復元</h2>
+  <p class="notice">作品・評価・タグ・感想・タグ一覧をまとめて保存できます。サイトを更新する前や、定期的にバックアップを作っておくと安心です。</p>
+  <div class="box">
+    <h3 style="font-size:13px;margin:0 0 8px">バックアップを保存</h3>
+    <p class="notice">現在のデータをファイルとしてダウンロードします。</p>
+    <button class="btn full" onclick="exportData()">バックアップをダウンロード</button>
+  </div>
+  <div class="box">
+    <h3 style="font-size:13px;margin:0 0 8px">バックアップから復元</h3>
+    <p class="notice">選択したバックアップの内容で、現在の作品・タグ一覧を置き換えます。</p>
+    <input id="importFile" class="field" type="file" accept=".json,application/json">
+    <button class="btn full" style="margin-top:9px" onclick="importData()">このファイルから復元</button>
+  </div>
+</div></div>
+
+<script>
+const DEFAULT_GROUPS = {
+  "舞台・設定":["高校生","大学生","社会人・オフィス","オフィスラブ","学生時代〜社会人","同居・ルームシェア","芸能界","その他"],
+  "恋愛関係":["同い年","年上×年下","年下×年上","幼馴染","友達から恋人","初対面から恋愛","元恋人","片思い","両片思い","契約・偽装恋愛","三角関係","再会愛"],
+  "雰囲気":["明るい・爽やか","甘い・胸キュン","切ない","ほのぼの","ドロドロ","シリアス","コメディ","大人っぽい"],
+  "ストーリー展開":["じれったい恋愛","溺愛","すれ違い","一途な恋","障害のある恋","復縁","成長・青春","元恋人が登場"]
+};
+const DRAMA_KEY = "romanceLibrary";
+const TAG_KEY = "romanceTagCatalog";
+let dramas = loadDramas();
+let tagCatalog = loadTagCatalog();
+let selectedRate = 0, selectedFilters = {}, filterMode = "or", editingId = null, returnToDrama = false;
+
+function loadDramas(){
+  try { const x=JSON.parse(localStorage.getItem(DRAMA_KEY)||"[]"); return Array.isArray(x)?x:[]; } catch(e){ return []; }
+}
+function loadTagCatalog(){
+  let saved={};
+  try { saved=JSON.parse(localStorage.getItem(TAG_KEY)||"{}")||{}; } catch(e){}
+  const merged={};
+  Object.keys(DEFAULT_GROUPS).forEach(g=>merged[g]=[...(saved[g]||DEFAULT_GROUPS[g])]);
+  // 旧バージョンのタグや、バックアップから読み込まれた未知のタグも残す
+  const known=new Set(Object.values(merged).flat());
+  const legacy=[...dramas.flatMap(d=>d.tags||[])].filter(t=>!known.has(t));
+  if(legacy.length) merged["その他のタグ"]=legacy;
+  Object.keys(saved).forEach(g=>{if(!merged[g])merged[g]=saved[g]||[]});
+  return merged;
+}
+function persist(){
+  try{
+    localStorage.setItem(DRAMA_KEY,JSON.stringify(dramas));
+    localStorage.setItem(TAG_KEY,JSON.stringify(tagCatalog));
+    renderFilters();
+    render();
+  }catch(e){alert("保存できませんでした。ブラウザの保存容量を確認してください。")}
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function allTags(){return Object.values(tagCatalog).flat()}
+function safeId(){return "d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function closeTagManager(){
+  closeModal("tagModal");
+  if(returnToDrama){returnToDrama=false;buildTagInputs(getSelectedFormTags());openModal("dramaModal")}
+}
+function getSelectedFormTags(){return [...document.querySelectorAll("#tagInputs .chip.selected")].map(b=>b.dataset.tag)}
+function card(d){
+  const poster=d.poster?`<img src="${esc(d.poster)}" alt="" onerror="this.parentElement.textContent='ポスターなし'">`:"ポスターなし";
+  return `<article class="card"><div class="poster">${poster}</div><div class="cardbody">
+    <div class="title">${esc(d.title)}</div>
+    <div class="meta">${esc(d.year||"年未登録")} · ${esc(d.country||"")}${d.status?` · ${esc(d.status)}`:""}</div>
+    <div class="stars">${d.rating?"★".repeat(d.rating)+"☆".repeat(5-d.rating):"評価なし"}</div>
+    <div class="tagline">${(d.tags||[]).slice(0,5).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+    ${d.memo?`<div class="notice">${esc(d.memo).replace(/\n/g,"<br>")}</div>`:""}
+    <div class="toolbar" style="margin-bottom:0"><button class="btn light" style="padding:7px 10px;font-size:10px" onclick="editDrama('${esc(d.id)}')">編集</button><button class="btn outline" style="padding:7px 10px;font-size:10px" onclick="deleteDrama('${esc(d.id)}')">削除</button></div>
+  </div></article>`;
+}
+function render(){
+  const rated=dramas.filter(d=>Number(d.rating)>0);
+  const avg=rated.length?(rated.reduce((s,d)=>s+Number(d.rating),0)/rated.length).toFixed(1):"—";
+  document.getElementById("countHome").textContent=dramas.length;
+  document.getElementById("avgHome").textContent=avg;
+  document.getElementById("fiveHome").textContent=dramas.filter(d=>Number(d.rating)===5).length;
+  const watched=dramas.filter(isWatched);
+  document.getElementById("anCount").textContent=watched.length;
+  const watchedRated=watched.filter(d=>Number(d.rating)>0);
+  document.getElementById("anAvg").textContent=watchedRated.length?(watchedRated.reduce((s,d)=>s+Number(d.rating),0)/watchedRated.length).toFixed(1):"—";
+  document.getElementById("anHigh").textContent=watched.filter(d=>Number(d.rating)>=4).length;
+  const recent=[...dramas].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,4);
+  document.getElementById("recentGrid").innerHTML=recent.length?recent.map(card).join(""):'<div class="empty">まだ作品が登録されていません。<br>最初のドラマを追加してみよう。</div>';
+  document.getElementById("libraryCount").textContent=dramas.length+"作品";
+  const q=(document.getElementById("keyword")?.value||"").toLowerCase();
+  const sort=document.getElementById("sort")?.value||"new";
+  let list=dramas.filter(d=>(d.title||"").toLowerCase().includes(q));
+  const chosen=Object.values(selectedFilters).flat();
+  if(chosen.length) list=list.filter(d=>filterMode==="and"?chosen.every(t=>(d.tags||[]).includes(t)):chosen.some(t=>(d.tags||[]).includes(t)));
+  if(sort==="rating")list.sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0));
+  else if(sort==="title")list.sort((a,b)=>(a.title||"").localeCompare(b.title||"","ja"));
+  else list.sort((a,b)=>(b.created||0)-(a.created||0));
+  document.getElementById("libraryGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">条件に合う作品がありません。<br>検索条件を変えるか、作品を追加してね。</div>';
+  renderAnalysis();
+}
+function renderFilters(){
+  let out="";
+  Object.entries(tagCatalog).forEach(([g,tags])=>{
+    if(!tags.length)return;
+    out+=`<div class="filter-label">${esc(g)}</div><div class="chips">${tags.map(t=>`<button class="chip ${selectedFilters[g]?.includes(t)?"selected":""}" onclick="toggleFilter('${esc(g)}','${esc(t)}')">${esc(t)}</button>`).join("")}</div>`;
+  });
+  document.getElementById("filterGroups").innerHTML=out||'<span class="small">タグがまだありません。</span>';
+}
+function toggleFilter(g,t){
+  selectedFilters[g]??=[];
+  selectedFilters[g]=selectedFilters[g].includes(t)?selectedFilters[g].filter(x=>x!==t):[...selectedFilters[g],t];
+  if(!selectedFilters[g].length)delete selectedFilters[g];
+  renderFilters();render();
+}
+function clearFilters(){selectedFilters={};renderFilters();render()}
+function isWatched(d){return d.status!=="視聴予定"}
+function renderAnalysis(){
+  const watched=dramas.filter(isWatched);
+  const freq={};
+  watched.forEach(d=>(d.tags||[]).forEach(t=>freq[t]=(freq[t]||0)+1));
+  const frequent=Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("frequentTags").innerHTML=frequent.length?
+    `<div class="metric-list">${frequent.slice(0,12).map(([t,n])=>`<div class="metric"><span>${esc(t)}</span><b>${n}作品</b></div>`).join("")}</div>`:
+    '<div class="empty">作品にタグを付けると、よく見る設定が表示されます。</div>';
+
+  const high=watched.filter(d=>Number(d.rating)>=4);
+  const highCounts={};
+  high.forEach(d=>(d.tags||[]).forEach(t=>highCounts[t]=(highCounts[t]||0)+1));
+  const highSorted=Object.entries(highCounts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("highTags").innerHTML=highSorted.length?
+    `<div class="metric-list">${highSorted.slice(0,12).map(([t,n])=>{
+      const rated=high.filter(d=>(d.tags||[]).includes(t));
+      const av=rated.reduce((s,d)=>s+Number(d.rating),0)/rated.length;
+      return `<div class="metric"><span>${esc(t)} <span class="small">(${n}作品)</span></span><b>平均 ${av.toFixed(1)} ★</b></div>`;
+    }).join("")}</div>`:
+    '<div class="empty">★4以上の作品にタグを付けると、ここに表示されます。</div>';
+
+  const compare=Object.entries(freq).map(([t,n])=>{
+    const tagged=watched.filter(d=>(d.tags||[]).includes(t)&&Number(d.rating)>0);
+    const av=tagged.length?tagged.reduce((s,d)=>s+Number(d.rating),0)/tagged.length:0;
+    return {t,n,avg:av,rated:tagged.length};
+  });
+  const frequentTop=[...compare].sort((a,b)=>b.n-a.n).slice(0,5);
+  const ratedTop=compare.filter(x=>x.rated>=2).sort((a,b)=>b.avg-a.avg).slice(0,5);
+  document.getElementById("preferenceCompare").innerHTML=compare.length?
+    `<div class="analysis-grid">
+      <div><div class="filter-label">よく登録しているタグ</div><div class="metric-list">${frequentTop.map(x=>`<div class="metric"><span>${esc(x.t)}</span><b>${x.n}作品</b></div>`).join("")}</div></div>
+      <div><div class="filter-label">平均評価が高いタグ（2作品以上）</div><div class="metric-list">${ratedTop.length?ratedTop.map(x=>`<div class="metric"><span>${esc(x.t)} <span class="small">(${x.rated}作品)</span></span><b>${x.avg.toFixed(1)} ★</b></div>`).join(""):'<div class="small">評価の付いた作品が2作品以上あるタグが増えると表示されます。</div>'}</div></div>
+    </div>`:
+    '<div class="empty">作品を登録すると、視聴傾向と評価の違いを比べられます。</div>';
+}
+function buildTagInputs(tags=[]){
+  let out="";
+  Object.entries(tagCatalog).forEach(([g,ts])=>{
+    if(!ts.length)return;
+    out+=`<div class="taggroup"><strong>${esc(g)}</strong><div class="chips">${ts.map(t=>`<button type="button" class="chip ${tags.includes(t)?"selected":""}" data-tag="${esc(t)}" onclick="this.classList.toggle('selected')">${esc(t)}</button>`).join("")}</div></div>`;
+  });
+  document.getElementById("tagInputs").innerHTML=out||'<p class="small">タグがありません。タグ管理から追加できます。</p>';
+}
+function openDramaModal(){
+  editingId=null;
+  document.getElementById("modalTitle").textContent="作品を追加";
+  ["titleInput","yearInput","posterInput","memoInput"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("countryInput").value="日本";
+  document.getElementById("statusInput").value="完走";
+  setRate(0);buildTagInputs();openModal("dramaModal");
+}
+function setRate(n){selectedRate=n;document.querySelectorAll("#ratingButtons button").forEach(b=>b.classList.toggle("on",Number(b.dataset.rate)<=n))}
+document.querySelectorAll("#ratingButtons button").forEach(b=>b.addEventListener("click",()=>setRate(Number(b.dataset.rate))));
+function saveDrama(){
+  const title=document.getElementById("titleInput").value.trim();
+  if(!title){alert("作品タイトルを入力してください。");return}
+  const tags=getSelectedFormTags();
+  const existing=dramas.find(d=>d.title?.trim().toLowerCase()===title.toLowerCase()&&d.id!==editingId);
+  if(existing&&!confirm("同じタイトルの作品がすでに登録されています。別作品として登録しますか？"))return;
+  const d={id:editingId||safeId(),title,year:document.getElementById("yearInput").value,country:document.getElementById("countryInput").value,poster:document.getElementById("posterInput").value.trim(),status:document.getElementById("statusInput").value,rating:selectedRate,tags,memo:document.getElementById("memoInput").value,created:Date.now()};
+  if(editingId){const i=dramas.findIndex(x=>x.id===editingId);if(i>=0){d.created=dramas[i].created||Date.now();dramas[i]=d}}
+  else dramas.push(d);
+  persist();closeModal("dramaModal");
+}
+function editDrama(id){
+  const d=dramas.find(x=>String(x.id)===String(id));if(!d)return;
+  editingId=id;document.getElementById("modalTitle").textContent="作品を編集";
+  document.getElementById("titleInput").value=d.title||"";
+  document.getElementById("yearInput").value=d.year||"";
+  document.getElementById("countryInput").value=d.country||"日本";
+  document.getElementById("posterInput").value=d.poster||"";
+  document.getElementById("statusInput").value=d.status||"完走";
+  document.getElementById("memoInput").value=d.memo||"";
+  setRate(Number(d.rating)||0);buildTagInputs(d.tags||[]);openModal("dramaModal");
+}
+function deleteDrama(id){if(confirm("この作品を削除しますか？")){dramas=dramas.filter(d=>String(d.id)!==String(id));persist()}}
+function openTagManager(fromDrama=false){
+  returnToDrama=fromDrama;
+  fillGroupSelects();
+  document.getElementById("newTagName").value="";
+  document.getElementById("tagAdminSearch").value="";
+  renderTagManager();openModal("tagModal");
+}
+function fillGroupSelects(){
+  const opts=Object.keys(tagCatalog).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+  document.getElementById("newTagGroup").innerHTML=opts;
+  document.getElementById("editTagGroup").innerHTML=opts;
+}
+function addTag(){
+  const name=document.getElementById("newTagName").value.trim();
+  const group=document.getElementById("newTagGroup").value;
+  if(!name){alert("タグ名を入力してください。");return}
+  if(allTags().includes(name)){alert("同じ名前のタグがすでにあります。");return}
+  tagCatalog[group].push(name);document.getElementById("newTagName").value="";
+  persist();fillGroupSelects();renderTagManager();
+}
+function renderTagManager(){
+  const q=(document.getElementById("tagAdminSearch").value||"").trim().toLowerCase();
+  let out="";
+  Object.entries(tagCatalog).forEach(([g,tags])=>{
+    const matches=tags.filter(t=>t.toLowerCase().includes(q));
+    if(!matches.length)return;
+    out+=`<div class="box"><strong style="font-size:12px">${esc(g)}</strong>${matches.map(t=>`<div class="tag-admin-row"><span>${esc(t)}</span><div class="tag-admin-actions"><button class="btn light" onclick="editTag('${esc(t)}','${esc(g)}')">編集</button><button class="btn danger" onclick="deleteTag('${esc(t)}','${esc(g)}')">削除</button></div></div>`).join("")}</div>`;
+  });
+  document.getElementById("tagAdminList").innerHTML=out||'<div class="empty">該当するタグがありません。</div>';
+}
+function editTag(tag,group){
+  document.getElementById("editTagOld").value=tag;
+  document.getElementById("editTagName").value=tag;
+  fillGroupSelects();document.getElementById("editTagGroup").value=group;
+  openModal("editTagModal");
+}
+function saveTagEdit(){
+  const old=document.getElementById("editTagOld").value;
+  const name=document.getElementById("editTagName").value.trim();
+  const group=document.getElementById("editTagGroup").value;
+  if(!name){alert("タグ名を入力してください。");return}
+  if(name!==old&&allTags().includes(name)){alert("同じ名前のタグがすでにあります。");return}
+  Object.keys(tagCatalog).forEach(g=>tagCatalog[g]=tagCatalog[g].filter(t=>t!==old));
+  if(!tagCatalog[group].includes(name))tagCatalog[group].push(name);
+  dramas.forEach(d=>{d.tags=(d.tags||[]).map(t=>t===old?name:t)});
+  persist();closeModal("editTagModal");fillGroupSelects();renderTagManager();
+}
+function deleteTag(tag,group){
+  const used=dramas.filter(d=>(d.tags||[]).includes(tag));
+  const msg=used.length?`「${tag}」は${used.length}作品に使われています。削除すると、その作品からもタグが外れます。削除しますか？`:`「${tag}」を削除しますか？`;
+  if(!confirm(msg))return;
+  tagCatalog[group]=tagCatalog[group].filter(t=>t!==tag);
+  dramas.forEach(d=>d.tags=(d.tags||[]).filter(t=>t!==tag));
+  Object.values(selectedFilters).forEach(arr=>{const i=arr.indexOf(tag);if(i>=0)arr.splice(i,1)});
+  persist();renderFilters();renderTagManager();
+}
+function exportData(){
+  const payload={app:"ドラマの好き、記録帳",version:2,exportedAt:new Date().toISOString(),dramas,tagCatalog};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ドラマ記録バックアップ.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importData(){
+  const file=document.getElementById("importFile").files[0];if(!file){alert("バックアップファイルを選択してください。");return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result);
+      const incoming=Array.isArray(parsed)?parsed:parsed.dramas;
+      if(!Array.isArray(incoming))throw new Error("format");
+      if(!confirm("現在の作品・タグ一覧を、選択したバックアップの内容に置き換えます。事前に今のデータもバックアップしますか？"))return;
+      dramas=incoming;
+      if(parsed.tagCatalog&&typeof parsed.tagCatalog==="object")tagCatalog=parsed.tagCatalog;
+      else tagCatalog=loadTagCatalog();
+      localStorage.setItem(DRAMA_KEY,JSON.stringify(dramas));
+      localStorage.setItem(TAG_KEY,JSON.stringify(tagCatalog));
+      selectedFilters={};renderFilters();render();closeModal("backupModal");
+      alert("バックアップを復元しました。");
+    }catch(e){alert("このファイルは読み込めませんでした。バックアップファイルを確認してください。")}
+  };
+  reader.readAsText(file);
+}
+function openBackup(){openModal("backupModal")}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");render();
+}));
+document.getElementById("keyword").addEventListener("input",render);
+document.getElementById("sort").addEventListener("change",render);
+// 既存バージョンのデータを維持し、タグ一覧を追加保存する
+localStorage.setItem(TAG_KEY,JSON.stringify(tagCatalog));
+renderFilters();render();
+</script>
+<div style="max-width:1050px;margin:0 auto 25px;padding:0 16px;text-align:center">
+  <button class="btn outline" onclick="openBackup()">バックアップ・復元</button>
+</div>
+</body>
+</html>
